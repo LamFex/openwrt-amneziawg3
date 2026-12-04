@@ -96,7 +96,7 @@ validate_metadata() {
 }
 
 validate_metadata amneziawg3 3.1.20260814-r2 noarch MIT
-validate_metadata amneziawg3-go 3.1.20260814-r3 aarch64_cortex-a53 MIT
+validate_metadata amneziawg3-go 3.1.20261116-r3 aarch64_cortex-a53 MIT
 validate_metadata amneziawg3-tools 3.1.20260812-r3 aarch64_cortex-a53 \
 	'GPL-2.0-only AND Apache-2.0'
 validate_metadata amneziawg3-tools-aliases 3.1.20260812-r3 noarch MIT
@@ -233,13 +233,13 @@ fi
 
 cat > "${VERIFY_TMP}/repositories.list" <<EOF
 ndx file://${FEED_DIR}/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/targets/mediatek/filogic/packages/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/targets/mediatek/filogic/kmods/6.12.94-1-5a6c1f71be683ae9980b15d3ce73e24d/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_cortex-a53/base/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_cortex-a53/luci/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_cortex-a53/packages/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_cortex-a53/routing/packages.adb
-ndx https://downloads.openwrt.org/releases/25.12.5/packages/aarch64_cortex-a53/telephony/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/packages/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/kmods/6.12.112-1-f0a7348f9cb959e1bf4d0447669b031e/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_cortex-a53/base/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_cortex-a53/luci/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_cortex-a53/packages/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_cortex-a53/routing/packages.adb
+ndx https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_cortex-a53/telephony/packages.adb
 EOF
 mkdir -p "${VERIFY_TMP}/root"
 set -- add --initdb

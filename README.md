@@ -15,24 +15,29 @@ LuCI, запуск через netifd и точечное обновление п
 > и собирает artifacts закреплённым официальным SDK; каждый commit обязан
 > пройти эти gates. Испытание на реальном роутере ещё не выполнено, поэтому
 > пакет нельзя считать production-ready до прохождения
+> [release-candidate checklist](docs/release-candidate.md) и
 > [router validation](docs/router-validation.md).
 
 ## Поддерживаемая платформа
 
 | Компонент | Первый релиз |
 |---|---|
-| OpenWrt | **25.12.5** |
+| OpenWrt | **25.12.x** |
+| Целевой SDK | **25.12.6**, сборка и устройство требуют проверки |
 | Target | `mediatek/filogic` |
 | Package architecture | `aarch64_cortex-a53` |
 | Устройство | **Cudy TR3000 v1** |
 | Реализация | `amneziawg-go` userspace через TUN |
-| AmneziaWG Go | `3.1.20260814` |
+| AmneziaWG Go | `3.1.20261116` |
 | AmneziaWG tools | `3.1.20260812` |
 
-Другие версии OpenWrt, архитектуры и устройства намеренно не поддерживаются
-первым релизом. Официальный образ OpenWrt 25.12.5 для Filogic использует ядро
-6.12.x; если роутер сообщает 6.6.x, это признак другого или изменённого образа
-и обязательная причина остановить установку до аудита.
+Другие release series OpenWrt, архитектуры и устройства намеренно не
+поддерживаются первым релизом. Предыдущая ревизия собиралась SDK 25.12.5;
+обновлённая конфигурация SDK 25.12.6 требует проверки сборки и работы на
+устройстве. Другие patch releases требуют preflight и соответствующих
+репозиториев. Официальный образ OpenWrt 25.12.6 для Filogic
+использует ядро 6.12.x; если роутер сообщает 6.6.x, это признак другого или
+изменённого образа и обязательная причина остановить установку до аудита.
 
 Существующий сервер AmneziaWG 3.1, контейнеры VPS и серверный UDP-порт проект
 не меняет. Пакет содержит только клиентскую поддержку OpenWrt.
@@ -78,9 +83,11 @@ sh ./scripts/router-preflight.sh
 Сохраните вывод без ключей и проверьте:
 
 - точную версию OpenWrt, архитектуру и модель;
-- свободное место на overlay;
+- фактические target/kernel/APK version и package architecture;
+- свободное место, mount/extroot state и RAM;
 - владельцев существующих `awg`, `awg-quick` и WireGuard-пакетов;
-- существующие AWG2/WireGuard-интерфейсы и процессы;
+- `kmod-tun`, netifd state, interfaces, routes и существующие
+  AWG2/WireGuard-процессы;
 - отсутствие неожиданного интерфейса или UAPI socket с выбранным именем.
 
 Preflight редактирует вывод UCI и скрывает private, preshared и header
@@ -89,12 +96,17 @@ protection keys, а также production endpoint. Он ничего не ус�
 
 ## Установка из release feed
 
-До публикации GitHub Pages замените `<OWNER>` и `<REPOSITORY>` реальными
-значениями. Сначала скачайте и просмотрите installer:
+> [!CAUTION]
+> Signed RC key/feed ещё не создан и не опубликован. Команды ниже являются
+> форматом будущего prerelease и не должны выполняться до публикации
+> fingerprint и отдельного разрешения на live-device acceptance.
+
+После отдельной публикации signed prerelease сначала скачайте и просмотрите
+installer:
 
 ```sh
 wget -O /tmp/install-awg3.sh \
-  https://<OWNER>.github.io/<REPOSITORY>/install.sh
+  https://LamFex.github.io/openwrt-amneziawg3/install.sh
 less /tmp/install-awg3.sh
 ```
 
@@ -106,17 +118,23 @@ AWG3_INSTALL_CONFIRM=YES sh /tmp/install-awg3.sh
 
 Installer:
 
-1. требует OpenWrt 25.12.5, `aarch64_cortex-a53` и точный
+1. требует OpenWrt 25.12.x, APK 3, `mediatek/filogic`, фактическую APK
+   architecture `aarch64_cortex-a53`, kernel 6.12.x и точный
    `board_name=cudy,tr3000-v1`;
-2. сохраняет package names/versions, APK world, init facade, feed и ключ в
+2. требует минимум 8 MiB свободного overlay и уже установленный matching
+   `kmod-tun`;
+3. до transaction отказывается работать при `amneziawg-go` или
+   `amneziawg-tools` и никогда не удаляет AWG2 автоматически;
+4. сохраняет package names/versions, APK world, init facade, feed и ключ в
    приватный `/root/awg3-install-backup-*`;
-3. проверяет SHA-256 публичного ключа;
-4. добавляет подписанный `packages.adb`;
-5. устанавливает `amneziawg3`;
-6. ставит standard aliases только если `awg`/`awg-quick` свободны;
-7. при ошибке удаляет только новые packages этой попытки, восстанавливает
+5. проверяет SHA-256 публичного ключа;
+6. добавляет подписанный `packages.adb`;
+7. устанавливает `amneziawg3`;
+8. ставит standard aliases только если `awg`/`awg-quick` свободны;
+9. при ошибке удаляет только новые packages этой попытки, восстанавливает
    прежние versions/world/feed/key и fail-closed сообщает о неполном rollback;
-8. **не** создаёт интерфейс, маршрут или firewall rule.
+10. **не** создаёт интерфейс, маршрут или firewall rule и не перезапускает
+    network service.
 
 Installer предназначен только для первой установки. Если любой пакет проекта
 уже установлен, он останавливается до mutation и направляет пользователя к
@@ -126,9 +144,9 @@ Installer предназначен только для первой устано
 
 ```sh
 wget -O /etc/apk/keys/awg-openwrt3.pem \
-  https://<OWNER>.github.io/<REPOSITORY>/feed/awg-openwrt3.pem
+  https://LamFex.github.io/openwrt-amneziawg3/feed/awg-openwrt3.pem
 
-echo 'https://<OWNER>.github.io/<REPOSITORY>/feed/aarch64_cortex-a53/packages.adb' \
+echo 'https://LamFex.github.io/openwrt-amneziawg3/feed/aarch64_cortex-a53/packages.adb' \
   >> /etc/apk/repositories.d/customfeeds.list
 
 apk update
@@ -362,6 +380,44 @@ transaction является обязательным rollback gate. Hook не �
 Feed URL и публичный ключ удаляйте только после сохранения rollback-копии и
 проверки, что другие пакеты из этого feed не установлены.
 
+Для полного удаления repository trust сначала возьмите точный
+`Public-Key-File-SHA256` из соответствующего `RC-PROVENANCE.txt`, затем
+выполните отдельный подтверждённый gate:
+
+```sh
+set -e
+feed_file=/etc/apk/repositories.d/customfeeds.list
+feed_url='https://LamFex.github.io/openwrt-amneziawg3/feed/aarch64_cortex-a53/packages.adb'
+key_file=/etc/apk/keys/awg-openwrt3.pem
+expected_key_sha256='<RC_PUBLIC_KEY_FILE_SHA256>'
+backup_dir="/root/awg3-uninstall-$(date -u +%Y%m%dT%H%M%SZ)"
+
+umask 077
+mkdir -m 0700 "$backup_dir"
+[ ! -f "$feed_file" ] || cp -p "$feed_file" "$backup_dir/"
+[ ! -f "$key_file" ] || cp -p "$key_file" "$backup_dir/"
+
+if [ -f "$key_file" ]; then
+  actual_key_sha256="$(sha256sum "$key_file" | awk '{ print $1 }')"
+  [ "$actual_key_sha256" = "$expected_key_sha256" ] || {
+    echo 'Public key differs from the RC pin; refusing to remove it.' >&2
+    exit 1
+  }
+fi
+
+if [ -f "$feed_file" ]; then
+  grep -Fvx "$feed_url" "$feed_file" > "$backup_dir/customfeeds.new" || true
+  cp "$backup_dir/customfeeds.new" "$feed_file"
+fi
+rm -f "$key_file"
+apk update
+```
+
+Не подставляйте placeholder fingerprint. Если в feed установлены другие
+packages или key hash не совпадает, остановитесь. UCI sections намеренно
+сохраняются для rollback; их удаление — отдельная network-configuration
+операция после `uci export network` и review точных section names.
+
 ## Диагностика
 
 ```sh
@@ -370,8 +426,18 @@ ubus call network.interface.awg3 status
 awg3 show awg3
 ip -details link show dev awg3
 logread -e amneziawg3
-apk info amneziawg3-go amneziawg3-tools luci-proto-amneziawg3 \
-  luci-i18n-amneziawg3-ru
+for package in amneziawg3 amneziawg3-go amneziawg3-tools \
+  amneziawg3-tools-aliases luci-proto-amneziawg3 \
+  luci-i18n-amneziawg3-ru; do
+  apk query --installed --summarize package "$package" 2>/dev/null || true
+done
+/usr/bin/amneziawg-go --version
+/usr/bin/awg3 --version
+command -v /usr/bin/awg-quick3
+ls -l /lib/netifd/proto/amneziawg3.sh \
+  /www/luci-static/resources/protocol/amneziawg3.js \
+  /usr/share/rpcd/ucode/luci.amneziawg3
+/etc/init.d/network status
 ```
 
 Отсутствие socket-файла или его наличие само по себе не считается readiness.
@@ -410,14 +476,17 @@ make verify
 ./scripts/build-sdk.sh
 ```
 
-Сборка загружает строго OpenWrt SDK 25.12.5 для `mediatek/filogic` и проверяет
+Сборка загружает строго OpenWrt SDK 25.12.6 для `mediatek/filogic` и проверяет
 его SHA-256. Обычный CI создаёт unsigned test feed без постоянного signing key;
 результат находится в `dist/`. Только trusted tag workflow формирует
 подписанный release feed.
 
 Release workflow требует GitHub Actions secret
-`AWG3_APK_PRIVATE_KEY_B64`: base64-представление PEM EC private key. Private
-key никогда не должен попадать в Git, Actions artifacts или release.
+`AWG3_APK_PRIVATE_KEY_B64` только в protected environment
+`release-signing`: base64-представление PEM EC private key. Private key никогда
+не должен попадать в Git, Actions artifacts или release. Локальный feed layout
+формирует только fail-closed `scripts/prepare-rc-feed.sh`; unsigned CI artifact
+он отвергает.
 Подробности: [release.md](docs/release.md).
 
 ## Состояние проверок
@@ -427,13 +496,32 @@ key никогда не должен попадать в Git, Actions artifacts 
 - [x] shell/JavaScript/ucode/JSON/YAML static parsing;
 - [x] fixture-тест генерируемого AWG3.1 config stream;
 - [x] collision-safe package layout для AWG2;
-- [ ] полный build официальным OpenWrt SDK в GitHub Actions;
+- [ ] полный build обновлённого пакета официальным OpenWrt 25.12.6 SDK;
+- [x] APK metadata и forward/reverse/upgrade/repeat lifecycle suite;
+- [x] локальный RC feed staging/installer fixture без production key;
 - [ ] установка APK на Cudy TR3000 v1;
 - [ ] handshake без изменения default route;
 - [ ] controlled full-tunnel test;
 - [ ] upgrade и rollback на реальном устройстве.
 
 До закрытия последних пунктов GitHub Release должен иметь пометку prerelease.
+
+## Известные ограничения
+
+- поддерживается только Cudy TR3000 v1, `mediatek/filogic`,
+  `aarch64_cortex-a53`;
+- целевой SDK — OpenWrt 25.12.6; firmware и repositories требуют проверки на
+  устройстве;
+- используется только userspace TUN backend; kernel AWG3 package отсутствует;
+- `amneziawg-go`/`amneziawg-tools` AWG2 конфликтуют с соответствующими AWG3
+  packages и не удаляются installer автоматически;
+- первый install требует отдельного controlled network restart либо reboot для
+  обнаружения protocol handler;
+- `route_allowed_ips` default выключен, full tunnel не настраивается
+  автоматически;
+- production signing key и signed RC feed пока не созданы;
+- установка, handshake, reboot persistence и rollback на реальном Cudy ещё не
+  прошли acceptance.
 
 ## Upstream и лицензии
 

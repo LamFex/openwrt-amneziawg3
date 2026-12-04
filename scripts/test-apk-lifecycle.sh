@@ -52,7 +52,7 @@ metadata_version() {
 GO_R3_VERSION="$(metadata_version amneziawg3-go)"
 TOOLS_R3_VERSION="$(metadata_version amneziawg3-tools)"
 ALIASES_R3_VERSION="$(metadata_version amneziawg3-tools-aliases)"
-[ "$GO_R3_VERSION" = 3.1.20260814-r3 ]
+[ "$GO_R3_VERSION" = 3.1.20261116-r3 ]
 [ "$TOOLS_R3_VERSION" = 3.1.20260812-r3 ]
 [ "$ALIASES_R3_VERSION" = 3.1.20260812-r3 ]
 

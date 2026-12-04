@@ -12,7 +12,7 @@ body:
     attributes:
       label: Поддерживаемая платформа
       options:
-        - label: Ошибка воспроизведена на OpenWrt 25.12.5, aarch64_cortex-a53, Cudy TR3000 v1.
+        - label: Ошибка воспроизведена на OpenWrt 25.12.6, aarch64_cortex-a53, Cudy TR3000 v1.
           required: true
         - label: Я проверил, что сообщение не содержит secrets или credentials.
           required: true
@@ -22,7 +22,7 @@ body:
     attributes:
       label: Версии пакетов
       description: Вывод apk info только для AWG3-пакетов.
-      placeholder: amneziawg3-go-3.1.20260814-r2, amneziawg3-tools-3.1.20260812-r2
+      placeholder: amneziawg3-go-3.1.20261116-r3, amneziawg3-tools-3.1.20260812-r3
     validations:
       required: true
 

@@ -1,7 +1,8 @@
 # Вклад в проект
 
-Первый релиз имеет намеренно узкий scope: OpenWrt 25.12.5,
-`aarch64_cortex-a53`, Cudy TR3000 v1 и userspace `amneziawg-go`.
+Первый релиз имеет намеренно узкий scope: OpenWrt 25.12.x с tested SDK
+baseline 25.12.5, `aarch64_cortex-a53`, Cudy TR3000 v1 и userspace
+`amneziawg-go`.
 Pull request, расширяющий версии или архитектуры, должен включать отдельный SDK
 build, устройство/эмуляторные evidence и обновлённую матрицу поддержки.
 

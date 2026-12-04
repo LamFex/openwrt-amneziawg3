@@ -22,7 +22,8 @@
   key как RPC parameter;
 - router preflight редактирует чувствительные UCI options и production endpoint;
 - Git игнорирует profiles, PEM и key files;
-- release job требует отдельный base64 Actions secret;
+- release job требует отдельный base64 secret только из protected GitHub
+  environment `release-signing` с required reviewers;
 - public feed содержит только APK, signed index, public key и checksums.
 
 UCI остаётся persistent secret store OpenWrt. Права
@@ -35,12 +36,29 @@ Upstream sources закреплены tag, version и SHA-256. OpenWrt SDK за�
 
 Обычный CI создаёт unsigned artifact с пометкой `test-only` и вообще не
 получает signing secret. Такой artifact нельзя подключать как production feed.
-Только trusted tag workflow может получить dedicated signing secret; release
-workflow fail-closed при его отсутствии.
+Только trusted tag workflow после environment approval может получить
+dedicated signing secret; release workflow fail-closed при отсутствии
+environment или key. Обычный push/PR/workflow_dispatch не получает этот
+secret.
 
 Для APK в OpenWrt 25.12 используются ожидаемые build-system filenames
 `private-key.pem` и `public-key.pem`; release job проверяет, что private key —
 EC P-256, а в artifacts копируется только public key.
+
+Production key создаётся только вручную на offline/secured машине после
+отдельного подтверждения. Parent directory имеет mode `0700`, private PEM —
+`0600`; backup состоит минимум из двух раздельно хранимых зашифрованных копий.
+Public file публикуется как `awg-openwrt3.pem`. Installer pin использует
+SHA-256 точных PEM bytes, а release provenance дополнительно содержит SHA-256
+DER SubjectPublicKeyInfo. При компрометации tag/release deployment
+останавливается, environment secret отзывается и выпускается отдельная trust
+migration; старый key не заменяется молча.
+
+`scripts/prepare-rc-feed.sh` не умеет создавать или принимать private key. Он
+принимает только already-signed verified build, проверяет exact package set,
+metadata, public key, lifecycle evidence и формирует локальный layout с
+`Publication-Status: local-only`. Unsigned artifact никогда не превращается
+этим скриптом в release feed.
 
 ## Package collision boundary
 

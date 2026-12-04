@@ -24,6 +24,8 @@ RUNTIME_PATH="${INSTALL_ROOT}/usr/bin/amneziawg-go"
 INIT_PATH="${INSTALL_ROOT}/etc/init.d/amneziawg3"
 INIT_TARGET=/usr/libexec/amneziawg3/amneziawg3.init
 BACKUP_PARENT="${INSTALL_ROOT}/root"
+OVERLAY_PATH="${INSTALL_ROOT}/overlay"
+MIN_OVERLAY_FREE_KIB=8192
 PROJECT_PACKAGES='amneziawg3 amneziawg3-go amneziawg3-tools amneziawg3-tools-aliases luci-i18n-amneziawg3-ru luci-proto-amneziawg3'
 
 BACKUP_DIR=
@@ -293,8 +295,17 @@ on_signal() {
 [ -r "$OPENWRT_RELEASE" ] || fail "OpenWrt release metadata not found"
 . "$OPENWRT_RELEASE"
 
-[ "${DISTRIB_RELEASE:-}" = "25.12.5" ] ||
-	fail "only OpenWrt 25.12.5 is accepted by this first release"
+case "${DISTRIB_RELEASE:-}" in
+	25.12.*)
+		patch_release="${DISTRIB_RELEASE#25.12.}"
+		case "$patch_release" in
+			''|*[!0-9]*)
+				fail "invalid OpenWrt 25.12.x patch release: ${DISTRIB_RELEASE}"
+				;;
+		esac
+		;;
+	*) fail "only OpenWrt 25.12.x is accepted by this release candidate" ;;
+esac
 [ "${DISTRIB_TARGET:-}" = "mediatek/filogic" ] ||
 	fail "only the mediatek/filogic target is supported"
 [ "${DISTRIB_ARCH:-}" = "aarch64_cortex-a53" ] ||
@@ -312,9 +323,33 @@ MODEL="$(cat "$MODEL_FILE" 2>/dev/null || true)"
 	fail "unsupported board_name '${BOARD_NAME:-unknown}' (model: ${MODEL:-unknown}); expected exactly cudy,tr3000-v1"
 echo "Accepted board_name: ${BOARD_NAME} (model: ${MODEL:-unknown})"
 
-if package_is_installed amneziawg-go; then
-	fail "legacy amneziawg-go is installed; refusing to replace or remove an AWG2 runtime"
-fi
+command -v apk >/dev/null 2>&1 || fail "OpenWrt APK package manager was not found"
+APK_VERSION="$(apk --version 2>/dev/null | sed -n '1p')"
+case "$APK_VERSION" in
+	apk-tools\ 3.*|apk-tools\ v3.*) ;;
+	*) fail "APK 3.x is required; detected: ${APK_VERSION:-unknown}" ;;
+esac
+APK_ARCH="$(apk --print-arch 2>/dev/null | sed -n '1p')"
+[ "$APK_ARCH" = "aarch64_cortex-a53" ] ||
+	fail "APK architecture mismatch: expected aarch64_cortex-a53, detected ${APK_ARCH:-unknown}"
+
+[ -d "$OVERLAY_PATH" ] || fail "overlay mount point was not found: ${OVERLAY_PATH}"
+OVERLAY_FREE_KIB="$(df -Pk "$OVERLAY_PATH" 2>/dev/null |
+	awk 'NR > 1 { available = $(NF - 2) } END { print available }')"
+case "$OVERLAY_FREE_KIB" in
+	''|*[!0-9]*) fail "could not determine free overlay space" ;;
+esac
+[ "$OVERLAY_FREE_KIB" -ge "$MIN_OVERLAY_FREE_KIB" ] ||
+	fail "insufficient overlay space: ${OVERLAY_FREE_KIB} KiB free, ${MIN_OVERLAY_FREE_KIB} KiB required"
+echo "Accepted OpenWrt ${DISTRIB_RELEASE}, APK ${APK_VERSION}, ${OVERLAY_FREE_KIB} KiB overlay free."
+
+package_is_installed kmod-tun ||
+	fail "kmod-tun must be installed from the matching OpenWrt firmware repository before this installer"
+for legacy_package in amneziawg-go amneziawg-tools; do
+	if package_is_installed "$legacy_package"; then
+		fail "legacy ${legacy_package} is installed; refusing to replace or remove AWG2"
+	fi
+done
 if [ -e "$RUNTIME_PATH" ] || [ -L "$RUNTIME_PATH" ]; then
 	runtime_owner="$(apk query --installed --all-matches --match owner \
 		--summarize name /usr/bin/amneziawg-go 2>/dev/null |
@@ -330,7 +365,8 @@ fi
 
 if [ "${AWG3_INSTALL_CONFIRM:-}" != "YES" ]; then
 	echo "This will add one APK feed key, add one feed URL, and install amneziawg3."
-	echo "It will not create an interface or change routes, firewall rules, WireGuard, or AWG2."
+	echo "It requires the matching kmod-tun package and will not remove or replace AWG2."
+	echo "It will not create an interface or change routes, firewall rules, WireGuard, or network services."
 	printf '%s' "Type INSTALL to continue: "
 	read -r answer
 	[ "$answer" = "INSTALL" ] || fail "confirmation was not received"

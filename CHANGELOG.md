@@ -4,7 +4,10 @@
 
 ## Unreleased
 
-- первый userspace-only package set для OpenWrt 25.12.5;
+- обновлены целевой SDK до OpenWrt 25.12.6 и amneziawg-go до 3.1.20261116;
+  сборка и испытания на устройстве для этих версий ещё не подтверждены;
+- первый userspace-only package set для OpenWrt 25.12.x, собранный и
+  проверенный official SDK 25.12.5;
 - netifd/UCI protocol `amneziawg3`;
 - LuCI interface и peer editor для параметров AWG 3.1;
 - collision-safe CLI `awg3`/`awg-quick3`;
@@ -22,3 +25,9 @@
 - pre-deinstall teardown while the netifd handler is still installed, with the
   APK 3 non-veto limitation documented;
 - OpenWrt package release `-r2` для исправлений release-readiness review.
+- APK-native forward/reverse conflict, r2-to-r3 upgrade и repeat-r3 acceptance
+  suite с authoritative lifecycle snapshots;
+- fail-closed local RC feed staging без production key или публикации;
+- installer preflight для APK 3, exact board/arch/target, overlay, `kmod-tun`
+  и раннего AWG2 conflict stop;
+- расширенный read-only device preflight и phased live-device acceptance plan.

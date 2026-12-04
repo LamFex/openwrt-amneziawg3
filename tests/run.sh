@@ -202,6 +202,8 @@ bash tests/test-j-validation.sh
 bash tests/test-key-helper.sh
 bash tests/test-installer.sh
 bash tests/test-lifecycle.sh
+bash tests/test-rc-feed.sh
+bash tests/test-router-preflight.sh
 bash tests/test-repository-policy.sh
 bash tests/test-ucode-runtime.sh
 

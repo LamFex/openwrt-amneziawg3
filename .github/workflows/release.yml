@@ -16,6 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    environment: release-signing
     permissions:
       contents: write
     steps:
@@ -75,29 +76,37 @@ jobs:
           owner="$(printf '%s' "$GITHUB_REPOSITORY" | cut -d/ -f1)"
           repository="$(printf '%s' "$GITHUB_REPOSITORY" | cut -d/ -f2-)"
           feed_base="https://${owner}.github.io/${repository}/feed"
-          key_hash="$(sha256sum dist/awg-openwrt3.pem | awk '{ print $1 }')"
-
-          mkdir -p public/feed/aarch64_cortex-a53
-          cp dist/*.apk dist/packages.adb dist/SHA256SUMS dist/build-info.txt \
-            public/feed/aarch64_cortex-a53/
-          cp dist/awg-openwrt3.pem public/feed/
-          sed \
-            -e "s|@FEED_BASE_URL@|${feed_base}|g" \
-            -e "s|@PUBLIC_KEY_SHA256@|${key_hash}|g" \
-            scripts/install.sh.in > public/install.sh
-          chmod 0755 public/install.sh
+          ./scripts/prepare-rc-feed.sh dist public "$feed_base"
+          key_hash="$(sed -n 's/^Public-Key-File-SHA256: //p' \
+            public/RC-PROVENANCE.txt)"
+          spki_hash="$(sed -n 's/^Public-Key-SPKI-SHA256: //p' \
+            public/RC-PROVENANCE.txt)"
 
           cat > public/index.html <<EOF
           <!doctype html>
           <meta charset="utf-8">
           <title>AWG OpenWrt3 package feed</title>
           <h1>AWG OpenWrt3 package feed</h1>
-          <p>OpenWrt 25.12.5, aarch64_cortex-a53, Cudy TR3000 v1.</p>
+          <p>OpenWrt 25.12.6, aarch64_cortex-a53, Cudy TR3000 v1.</p>
           <p><a href="feed/aarch64_cortex-a53/packages.adb">packages.adb</a></p>
           <p><a href="feed/awg-openwrt3.pem">public signing key</a></p>
-          <p>Public key SHA-256: <code>${key_hash}</code></p>
+          <p>Public key file SHA-256: <code>${key_hash}</code></p>
+          <p>Public key SPKI SHA-256: <code>${spki_hash}</code></p>
+          <p><a href="SHA256SUMS">release candidate checksums</a></p>
+          <p><a href="RC-PROVENANCE.txt">build provenance</a></p>
+          <p><a href="evidence/verification-summary.txt">verification summary</a></p>
           <p><a href="install.sh">reviewable installer</a></p>
           EOF
+
+          (
+            cd public
+            find . -type f ! -name 'SHA256SUMS*' -print | LC_ALL=C sort |
+              while IFS= read -r filename; do
+                sha256sum "$filename"
+              done > SHA256SUMS.tmp
+            mv SHA256SUMS.tmp SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
@@ -110,8 +119,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="awg-openwrt3-${GITHUB_REF_NAME}-openwrt-25.12.5-aarch64_cortex-a53.tar.gz"
+          archive="awg-openwrt3-${GITHUB_REF_NAME}-openwrt-25.12.6-aarch64_cortex-a53.tar.gz"
           key_hash="$(sha256sum dist/awg-openwrt3.pem | awk '{ print $1 }')"
+          spki_hash="$(openssl pkey -pubin -in dist/awg-openwrt3.pem \
+            -outform DER 2>/dev/null | sha256sum | awk '{ print $1 }')"
           tar -C dist -czf "$archive" .
           gh release create "$GITHUB_REF_NAME" \
             "$archive" \
@@ -119,7 +130,7 @@ jobs:
             dist/awg-openwrt3.pem \
             --verify-tag \
             --prerelease \
-            --notes "Release candidate. Public signing key SHA-256: ${key_hash}" \
+            --notes "Release candidate. Public key file SHA-256: ${key_hash}. Public key SPKI SHA-256: ${spki_hash}." \
             --generate-notes
 
   deploy:

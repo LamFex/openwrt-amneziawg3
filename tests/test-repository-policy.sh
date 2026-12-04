@@ -69,12 +69,43 @@ grep -Fq 'define Package/amneziawg3-tools/prerm' amneziawg-tools/Makefile
 
 grep -Fq 'board_name=cudy,tr3000-v1' README.md
 grep -Fq '[ "$BOARD_NAME" = "cudy,tr3000-v1" ]' scripts/install.sh.in
+grep -Fq '25.12.*)' scripts/install.sh.in
+grep -Fq 'APK_VERSION="$(apk --version' scripts/install.sh.in
+grep -Fq 'APK_ARCH="$(apk --print-arch' scripts/install.sh.in
+grep -Fq 'MIN_OVERLAY_FREE_KIB=8192' scripts/install.sh.in
+grep -Fq 'package_is_installed kmod-tun' scripts/install.sh.in
+grep -Fq 'for legacy_package in amneziawg-go amneziawg-tools' \
+	scripts/install.sh.in
+grep -Fxq 'PREFLIGHT_ROOT=' scripts/router-preflight.sh
+if rg -n 'AWG3_PREFLIGHT_ROOT|PREFLIGHT_ROOT="?\$\{' \
+		scripts/router-preflight.sh >/dev/null; then
+	echo 'Published router preflight must not accept a live-root override.' >&2
+	exit 1
+fi
 grep -Fq "option auto '0'" README.md docs/router-validation.md
 grep -Fq 'Gate 2b — netifd protocol discovery' docs/router-validation.md
 grep -Fq 'ubus call network reload' docs/architecture.md docs/troubleshooting.md
 grep -Fq 'не выполняют restart сами' docs/router-validation.md
 grep -Fq 'ifdown <interface>`/`ifup <interface>' docs/architecture.md
 grep -Fq 'Для текущего `luci-proto-amneziawg3` `-r2`' README.md
+for heading in \
+	'OpenWrt release and kernel' \
+	'APK package manager' \
+	'Storage and free overlay space' \
+	'Mount and extroot state' \
+	'RAM' \
+	'kmod-tun prerequisite' \
+	'netifd state' \
+	'Network interfaces' \
+	'Current rules and routes' \
+	'Current AWG and WireGuard processes'; do
+	grep -Fq "$heading" scripts/router-preflight.sh
+done
+if rg -n '(^|[;&|[:space:]])(apk (add|del|update|upgrade)|uci (set|add|delete|commit|revert)|ifup|ifdown|reboot|poweroff|/etc/init\.d/network (reload|restart)|nft (add|delete|flush)|ip (rule|route|link) (add|del|set))([;&|[:space:]]|$)' \
+		scripts/router-preflight.sh >/dev/null; then
+	echo 'Read-only router preflight contains a mutation command.' >&2
+	exit 1
+fi
 
 if rg -n '^[[:space:]]*(/etc/init.d/network|ifup|reboot)([[:space:]]|$)' \
 		amneziawg-go/Makefile amneziawg-tools/Makefile \
@@ -185,15 +216,25 @@ grep -Fq 'Verification-Exit-Code: ${APK_VERIFICATION_STATUS}' \
 grep -Fq 'unverified-ci-only' scripts/build-sdk.sh docs/release.md
 grep -Fq "if: \${{ always() && hashFiles('dist/*.apk') != '' }}" \
 	.github/workflows/build.yml
-grep -Fq 'awg3-ci-only-${{ github.sha }}-openwrt-25.12.5-mediatek-filogic-aarch64_cortex-a53' \
+grep -Fq 'awg3-ci-only-${{ github.sha }}-openwrt-25.12.6-mediatek-filogic-aarch64_cortex-a53' \
 	.github/workflows/build.yml
+grep -Fq 'environment: release-signing' .github/workflows/release.yml
+grep -Fq './scripts/prepare-rc-feed.sh dist public "$feed_base"' \
+	.github/workflows/release.yml
+grep -Fq 'Feed-Signing: signed-release' scripts/prepare-rc-feed.sh
+grep -Fq 'Publication-Status: local-only' scripts/prepare-rc-feed.sh
+grep -Fq 'signed build revision ${SOURCE_REVISION} does not match HEAD' \
+	scripts/prepare-rc-feed.sh
+grep -Fq 'Private-Signing-Material-Included: no' scripts/prepare-rc-feed.sh
+grep -Fq 'Unsigned build unexpectedly entered the RC feed.' \
+	tests/test-rc-feed.sh
 grep -Fq '(.[0].info.provides // []) == [($name + "-any")]' \
 	scripts/verify-apk-feed.sh
 grep -Fq '(.[0].info.replaces // []) == []' \
 	scripts/verify-apk-feed.sh
 grep -Fq '`./var/cache/apk/**`, `./lib/apk/db/lock`' \
 	docs/security-model.md
-grep -Fq 'targets/mediatek/filogic/kmods/6.12.94-1-5a6c1f71be683ae9980b15d3ce73e24d/packages.adb' \
+grep -Fq 'targets/mediatek/filogic/kmods/6.12.112-1-f0a7348f9cb959e1bf4d0447669b031e/packages.adb' \
 	scripts/verify-apk-feed.sh
 if rg -n 'map\(\.name\)' scripts/verify-apk-feed.sh >/dev/null; then
 	echo 'APK v3 dependencies must be validated as strings.' >&2

@@ -1,12 +1,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=amneziawg3-go
-PKG_VERSION:=3.1.20260814
+PKG_VERSION:=3.1.20261116
 PKG_RELEASE:=3
 
 PKG_SOURCE:=amneziawg-go-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/amnezia-vpn/amneziawg-go/tar.gz/refs/tags/v$(PKG_VERSION)?
-PKG_HASH:=c146a640c18468caac71fd158c02a94afcf6beadb5fd585c092bf55cbdefdbff
+PKG_HASH:=5390f79949b9972669d006de95778ea9883fc16f7712a8b9ebfe63f96b52cf57
 PKG_BUILD_DIR:=$(BUILD_DIR)/amneziawg-go-$(PKG_VERSION)
 
 PKG_MAINTAINER:=AWG OpenWrt3 contributors

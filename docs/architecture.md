@@ -3,7 +3,8 @@
 ## Цели
 
 Первый релиз решает одну задачу: безопасно встроить userspace AmneziaWG 3.1 в
-штатный lifecycle OpenWrt 25.12.5 на Cudy TR3000 v1.
+штатный lifecycle OpenWrt 25.12.x на Cudy TR3000 v1. Сборочный и tested
+целевой baseline для release candidate — OpenWrt 25.12.6, ожидает проверки.
 
 Основные инварианты:
 

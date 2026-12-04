@@ -21,6 +21,7 @@ set -- \
 	scripts/lint.sh \
 	scripts/router-preflight.sh \
 	scripts/prepare-ucode-runtime.sh \
+	scripts/prepare-rc-feed.sh \
 	scripts/secret-scan.sh \
 	scripts/test-apk-lifecycle.sh \
 	scripts/verify-apk-feed.sh \
@@ -31,6 +32,8 @@ set -- \
 	tests/test-j-validation.sh \
 	tests/test-key-helper.sh \
 	tests/test-lifecycle.sh \
+	tests/test-rc-feed.sh \
+	tests/test-router-preflight.sh \
 	tests/test-repository-policy.sh \
 	tests/test-ucode-runtime.sh
 

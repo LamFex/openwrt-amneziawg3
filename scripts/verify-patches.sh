@@ -18,7 +18,7 @@ download() {
 }
 
 download \
-	https://codeload.github.com/amnezia-vpn/amneziawg-go/tar.gz/refs/tags/v3.1.20260814 \
+	https://codeload.github.com/amnezia-vpn/amneziawg-go/tar.gz/refs/tags/v3.1.20261116 \
 	"${VERIFY_DIR}/go.tar.gz"
 download \
 	https://codeload.github.com/amnezia-vpn/amneziawg-tools/tar.gz/refs/tags/v3.1.20260812 \
@@ -28,21 +28,21 @@ tar -xzf "${VERIFY_DIR}/go.tar.gz" -C "$VERIFY_DIR"
 tar -xzf "${VERIFY_DIR}/tools.tar.gz" -C "$VERIFY_DIR"
 
 patch --dry-run -p1 \
-	-d "${VERIFY_DIR}/amneziawg-go-3.1.20260814" \
+	-d "${VERIFY_DIR}/amneziawg-go-3.1.20261116" \
 	< "${REPOSITORY_ROOT}/amneziawg-go/patches/010-version-variable.patch"
 patch --dry-run -p1 \
 	-d "${VERIFY_DIR}/amneziawg-tools-3.1.20260812" \
 	< "${REPOSITORY_ROOT}/amneziawg-tools/patches/020-openwrt-userspace-only.patch"
 
 patch -p1 \
-	-d "${VERIFY_DIR}/amneziawg-go-3.1.20260814" \
+	-d "${VERIFY_DIR}/amneziawg-go-3.1.20261116" \
 	< "${REPOSITORY_ROOT}/amneziawg-go/patches/010-version-variable.patch"
 patch -p1 \
 	-d "${VERIFY_DIR}/amneziawg-tools-3.1.20260812" \
 	< "${REPOSITORY_ROOT}/amneziawg-tools/patches/020-openwrt-userspace-only.patch"
 
 grep -Fq 'var Version' \
-	"${VERIFY_DIR}/amneziawg-go-3.1.20260814/version.go"
+	"${VERIFY_DIR}/amneziawg-go-3.1.20261116/version.go"
 bash -n \
 	"${VERIFY_DIR}/amneziawg-tools-3.1.20260812/src/wg-quick/linux.bash"
 
