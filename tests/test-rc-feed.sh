@@ -20,11 +20,11 @@ source_revision="$(git rev-parse HEAD)"
 
 expected_apks=(
 	amneziawg3-3.1.20260814-r2.apk
-	amneziawg3-go-3.1.20261116-r3.apk
+	amneziawg3-go-3.1.20261116-r4.apk
 	amneziawg3-tools-3.1.20260812-r3.apk
 	amneziawg3-tools-aliases-3.1.20260812-r3.apk
-	luci-i18n-amneziawg3-ru-3.1.20260814-r2.apk
-	luci-proto-amneziawg3-3.1.20260814-r2.apk
+	luci-i18n-amneziawg3-ru-3.1.20260814-r3.apk
+	luci-proto-amneziawg3-3.1.20260814-r3.apk
 )
 for filename in "${expected_apks[@]}"; do
 	printf 'signed fixture payload: %s\n' "$filename" > "${dist}/${filename}"
@@ -66,16 +66,16 @@ EOF
 cat > "${dist}/package-identity.json" <<'EOF'
 [
   {"name":"amneziawg3","version":"3.1.20260814-r2","arch":"noarch","provides":["amneziawg3-any"],"depends":["amneziawg3-go","amneziawg3-tools","libc","luci-i18n-amneziawg3-ru","luci-proto-amneziawg3"],"replaces":[],"install_if":[]},
-  {"name":"amneziawg3-go","version":"3.1.20261116-r3","arch":"aarch64_cortex-a53","provides":["amneziawg3-go-any"],"depends":["!amneziawg-go","kmod-tun","libc"],"replaces":[],"install_if":[]},
+  {"name":"amneziawg3-go","version":"3.1.20261116-r4","arch":"aarch64_cortex-a53","provides":["amneziawg3-go-any"],"depends":["!amneziawg-go","kmod-tun","libc"],"replaces":[],"install_if":[]},
   {"name":"amneziawg3-tools","version":"3.1.20260812-r3","arch":"aarch64_cortex-a53","provides":["amneziawg3-tools-any"],"depends":["!amneziawg-tools","amneziawg3-go","bash","ip-full","libc","netifd","nftables-json","resolveip"],"replaces":[],"install_if":[]},
   {"name":"amneziawg3-tools-aliases","version":"3.1.20260812-r3","arch":"noarch","provides":["amneziawg3-tools-aliases-any"],"depends":["!amneziawg-tools","amneziawg3-tools","libc"],"replaces":[],"install_if":[]},
-  {"name":"luci-i18n-amneziawg3-ru","version":"3.1.20260814-r2","arch":"noarch","provides":["luci-i18n-amneziawg3-ru-any"],"depends":["libc","luci-proto-amneziawg3"],"replaces":[],"install_if":[]},
-  {"name":"luci-proto-amneziawg3","version":"3.1.20260814-r2","arch":"noarch","provides":["luci-proto-amneziawg3-any"],"depends":["amneziawg3-tools","libc","ucode"],"replaces":[],"install_if":[]}
+  {"name":"luci-i18n-amneziawg3-ru","version":"3.1.20260814-r3","arch":"noarch","provides":["luci-i18n-amneziawg3-ru-any"],"depends":["libc","luci-proto-amneziawg3"],"replaces":[],"install_if":[]},
+  {"name":"luci-proto-amneziawg3","version":"3.1.20260814-r3","arch":"noarch","provides":["luci-proto-amneziawg3-any"],"depends":["amneziawg3-tools","libc","ucode"],"replaces":[],"install_if":[]}
 ]
 EOF
 cat > "${dist}/negative-dependencies.json" <<'EOF'
 [
-  {"name":"amneziawg3-go","version":"3.1.20261116-r3","arch":"aarch64_cortex-a53","negative_dependencies":["!amneziawg-go"]},
+  {"name":"amneziawg3-go","version":"3.1.20261116-r4","arch":"aarch64_cortex-a53","negative_dependencies":["!amneziawg-go"]},
   {"name":"amneziawg3-tools","version":"3.1.20260812-r3","arch":"aarch64_cortex-a53","negative_dependencies":["!amneziawg-tools"]},
   {"name":"amneziawg3-tools-aliases","version":"3.1.20260812-r3","arch":"noarch","negative_dependencies":["!amneziawg-tools"]}
 ]

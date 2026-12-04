@@ -13,13 +13,14 @@ package_makefiles=(
 	luci-proto-amneziawg3/Makefile
 )
 
-for makefile in amneziawg-go/Makefile amneziawg-tools/Makefile \
-	amneziawg-tools-aliases/Makefile; do
+for makefile in amneziawg-tools/Makefile amneziawg-tools-aliases/Makefile \
+	luci-proto-amneziawg3/Makefile; do
 	[[ "$(sed -n 's/^PKG_RELEASE:=//p' "$makefile")" == 3 ]]
 done
-for makefile in amneziawg3/Makefile luci-proto-amneziawg3/Makefile; do
+for makefile in amneziawg3/Makefile; do
 	[[ "$(sed -n 's/^PKG_RELEASE:=//p' "$makefile")" == 2 ]]
 done
+[[ "$(sed -n 's/^PKG_RELEASE:=//p' amneziawg-go/Makefile)" == 4 ]]
 
 if rg -n '^PKG_CPE_ID:=' "${package_makefiles[@]}" >/dev/null; then
 	echo 'An unverified CPE identifier is present.' >&2
@@ -38,7 +39,7 @@ if rg -n '217\.144\.185\.82|217\.144\.185\.' \
 	exit 1
 fi
 
-grep -Fq 'DEPENDS:=@TARGET_mediatek_filogic $(GO_ARCH_DEPENDS) +kmod-tun' \
+grep -Fq 'DEPENDS:=@TARGET_mediatek $(GO_ARCH_DEPENDS) +kmod-tun' \
 	amneziawg-go/Makefile
 grep -Fq 'CONFLICTS:=amneziawg-go' amneziawg-go/Makefile
 grep -Fq 'Package/amneziawg3-go/DEPENDS := $(Package/amneziawg3-go/DEPENDS)$(comma) !amneziawg-go' \
@@ -67,8 +68,8 @@ fi
 grep -Fq 'amneziawg3-key-helper' amneziawg-tools/Makefile
 grep -Fq 'define Package/amneziawg3-tools/prerm' amneziawg-tools/Makefile
 
-grep -Fq 'board_name=cudy,tr3000-v1' README.md
-grep -Fq '[ "$BOARD_NAME" = "cudy,tr3000-v1" ]' scripts/install.sh.in
+grep -Fq 'mediatek/?*)' scripts/install.sh.in
+grep -Fq 'only aarch64_cortex-a53 is supported' scripts/install.sh.in
 grep -Fq '25.12.*)' scripts/install.sh.in
 grep -Fq 'APK_VERSION="$(apk --version' scripts/install.sh.in
 grep -Fq 'APK_ARCH="$(apk --print-arch' scripts/install.sh.in
@@ -87,7 +88,7 @@ grep -Fq 'Gate 2b — netifd protocol discovery' docs/router-validation.md
 grep -Fq 'ubus call network reload' docs/architecture.md docs/troubleshooting.md
 grep -Fq 'не выполняют restart сами' docs/router-validation.md
 grep -Fq 'ifdown <interface>`/`ifup <interface>' docs/architecture.md
-grep -Fq 'Для текущего `luci-proto-amneziawg3` `-r2`' README.md
+grep -Fq 'Для текущего `luci-proto-amneziawg3` `-r3`' README.md
 for heading in \
 	'OpenWrt release and kernel' \
 	'APK package manager' \

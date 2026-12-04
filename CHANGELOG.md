@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- установщик допускает MediaTek `aarch64_cortex-a53` без привязки к модели;
+  другие subtarget и устройства пока не проверены;
 - обновлены целевой SDK до OpenWrt 25.12.6 и amneziawg-go до 3.1.20261116;
   сборка и испытания на устройстве для этих версий ещё не подтверждены;
 - первый userspace-only package set для OpenWrt 25.12.x, собранный и
@@ -18,7 +20,7 @@
 - LuCI key RPC без private key в argv или RPC parameters;
 - first-install-only installer с exact package/version rollback и безопасными
   временными файлами;
-- exact allowlist `board_name=cudy,tr3000-v1`;
+- прежний installer использовал allowlist `board_name=cudy,tr3000-v1`;
 - `auto=0` для staged configuration и отдельный netifd discovery gate после
   install/upgrade;
 - collision-safe install/upgrade/uninstall lifecycle init facade;
@@ -28,6 +30,6 @@
 - APK-native forward/reverse conflict, r2-to-r3 upgrade и repeat-r3 acceptance
   suite с authoritative lifecycle snapshots;
 - fail-closed local RC feed staging без production key или публикации;
-- installer preflight для APK 3, exact board/arch/target, overlay, `kmod-tun`
+- installer preflight для APK 3, arch/target, overlay, `kmod-tun`
   и раннего AWG2 conflict stop;
 - расширенный read-only device preflight и phased live-device acceptance plan.

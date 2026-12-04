@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=amneziawg3-go
 PKG_VERSION:=3.1.20261116
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 
 PKG_SOURCE:=amneziawg-go-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/amnezia-vpn/amneziawg-go/tar.gz/refs/tags/v$(PKG_VERSION)?
@@ -29,7 +29,7 @@ define Package/amneziawg3-go
   SUBMENU:=VPN
   TITLE:=AmneziaWG 3.1 userspace implementation
   URL:=https://github.com/amnezia-vpn/amneziawg-go
-  DEPENDS:=@TARGET_mediatek_filogic $(GO_ARCH_DEPENDS) +kmod-tun
+  DEPENDS:=@TARGET_mediatek $(GO_ARCH_DEPENDS) +kmod-tun
   CONFLICTS:=amneziawg-go
 endef
 

@@ -23,19 +23,18 @@ LuCI, запуск через netifd и точечное обновление п
 | Компонент | Первый релиз |
 |---|---|
 | OpenWrt | **25.12.x** |
-| Целевой SDK | **25.12.6**, сборка и устройство требуют проверки |
-| Target | `mediatek/filogic` |
+| Целевой SDK | **25.12.6**, `mediatek/filogic` |
+| Целевые устройства | MediaTek с архитектурой `aarch64_cortex-a53` |
 | Package architecture | `aarch64_cortex-a53` |
-| Устройство | **Cudy TR3000 v1** |
 | Реализация | `amneziawg-go` userspace через TUN |
 | AmneziaWG Go | `3.1.20261116` |
 | AmneziaWG tools | `3.1.20260812` |
 
-Другие release series OpenWrt, архитектуры и устройства намеренно не
-поддерживаются первым релизом. Предыдущая ревизия собиралась SDK 25.12.5;
-обновлённая конфигурация SDK 25.12.6 требует проверки сборки и работы на
-устройстве. Другие patch releases требуют preflight и соответствующих
-репозиториев. Официальный образ OpenWrt 25.12.6 для Filogic
+Установщик допускает устройства MediaTek с указанной архитектурой. Другие
+архитектуры требуют отдельных сборок. Совместимость с устройствами вне Filogic
+и работа пакетов на реальных устройствах пока не проверены. Для каждой прошивки
+нужны соответствующие ей репозитории и preflight. Официальный образ OpenWrt
+25.12.6 для Filogic
 использует ядро 6.12.x; если роутер сообщает 6.6.x, это признак другого или
 изменённого образа и обязательная причина остановить установку до аудита.
 
@@ -118,9 +117,8 @@ AWG3_INSTALL_CONFIRM=YES sh /tmp/install-awg3.sh
 
 Installer:
 
-1. требует OpenWrt 25.12.x, APK 3, `mediatek/filogic`, фактическую APK
-   architecture `aarch64_cortex-a53`, kernel 6.12.x и точный
-   `board_name=cudy,tr3000-v1`;
+1. требует OpenWrt 25.12.x, APK 3, target `mediatek/*`, архитектуру
+   `aarch64_cortex-a53` и kernel 6.12.x; имя модели выводится для диагностики;
 2. требует минимум 8 MiB свободного overlay и уже установленный matching
    `kmod-tun`;
 3. до transaction отказывается работать при `amneziawg-go` или
@@ -311,7 +309,7 @@ AWG3 interface и не переписывают `/etc/config/network`. Посл�
 daemon остаётся прежним процессом. Уже зарегистрированный netifd handler при
 следующем lifecycle action запускает обновлённый script по тому же пути.
 
-Для текущего `luci-proto-amneziawg3` `-r2`, где `proto_config` schema не
+Для текущего `luci-proto-amneziawg3` `-r3`, где `proto_config` schema не
 менялась, выполните отдельный controlled restart только тестируемого AWG3
 interface:
 
@@ -496,7 +494,7 @@ Release workflow требует GitHub Actions secret
 - [x] shell/JavaScript/ucode/JSON/YAML static parsing;
 - [x] fixture-тест генерируемого AWG3.1 config stream;
 - [x] collision-safe package layout для AWG2;
-- [ ] полный build обновлённого пакета официальным OpenWrt 25.12.6 SDK;
+- [ ] полный build текущих изменений официальным OpenWrt 25.12.6 SDK;
 - [x] APK metadata и forward/reverse/upgrade/repeat lifecycle suite;
 - [x] локальный RC feed staging/installer fixture без production key;
 - [ ] установка APK на Cudy TR3000 v1;
@@ -508,8 +506,10 @@ Release workflow требует GitHub Actions secret
 
 ## Известные ограничения
 
-- поддерживается только Cudy TR3000 v1, `mediatek/filogic`,
-  `aarch64_cortex-a53`;
+- текущая сборка предназначена для MediaTek `aarch64_cortex-a53`; другие
+  архитектуры требуют отдельных сборок и проверок;
+- совместимость на реальных устройствах, включая другие subtarget MediaTek,
+  ещё не подтверждена;
 - целевой SDK — OpenWrt 25.12.6; firmware и repositories требуют проверки на
   устройстве;
 - используется только userspace TUN backend; kernel AWG3 package отсутствует;

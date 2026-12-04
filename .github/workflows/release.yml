@@ -87,7 +87,7 @@ jobs:
           <meta charset="utf-8">
           <title>AWG OpenWrt3 package feed</title>
           <h1>AWG OpenWrt3 package feed</h1>
-          <p>OpenWrt 25.12.6, aarch64_cortex-a53, Cudy TR3000 v1.</p>
+          <p>OpenWrt 25.12.x, MediaTek, aarch64_cortex-a53. Experimental; device compatibility is not yet verified.</p>
           <p><a href="feed/aarch64_cortex-a53/packages.adb">packages.adb</a></p>
           <p><a href="feed/awg-openwrt3.pem">public signing key</a></p>
           <p>Public key file SHA-256: <code>${key_hash}</code></p>

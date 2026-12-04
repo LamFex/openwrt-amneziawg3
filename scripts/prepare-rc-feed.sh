@@ -64,11 +64,11 @@ if [ -e "$FINAL_OUTPUT_DIR" ] || [ -L "$FINAL_OUTPUT_DIR" ]; then
 fi
 
 expected_apks='amneziawg3-3.1.20260814-r2.apk
-amneziawg3-go-3.1.20261116-r3.apk
+amneziawg3-go-3.1.20261116-r4.apk
 amneziawg3-tools-3.1.20260812-r3.apk
 amneziawg3-tools-aliases-3.1.20260812-r3.apk
-luci-i18n-amneziawg3-ru-3.1.20260814-r2.apk
-luci-proto-amneziawg3-3.1.20260814-r2.apk'
+luci-i18n-amneziawg3-ru-3.1.20260814-r3.apk
+luci-proto-amneziawg3-3.1.20260814-r3.apk'
 
 actual_apks="$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type f \
 	-name '*.apk' -exec basename {} \; | LC_ALL=C sort)"
@@ -156,7 +156,7 @@ jq -e '
 		.depends == ["amneziawg3-go", "amneziawg3-tools", "libc",
 			"luci-i18n-amneziawg3-ru", "luci-proto-amneziawg3"]) and
 	(map(select(.name == "amneziawg3-go"))[0] |
-		.version == "3.1.20261116-r3" and
+		.version == "3.1.20261116-r4" and
 		.arch == "aarch64_cortex-a53" and
 		.depends == ["!amneziawg-go", "kmod-tun", "libc"]) and
 	(map(select(.name == "amneziawg3-tools"))[0] |
@@ -168,17 +168,17 @@ jq -e '
 		.version == "3.1.20260812-r3" and .arch == "noarch" and
 		.depends == ["!amneziawg-tools", "amneziawg3-tools", "libc"]) and
 	(map(select(.name == "luci-i18n-amneziawg3-ru"))[0] |
-		.version == "3.1.20260814-r2" and .arch == "noarch" and
+		.version == "3.1.20260814-r3" and .arch == "noarch" and
 		.depends == ["libc", "luci-proto-amneziawg3"]) and
 	(map(select(.name == "luci-proto-amneziawg3"))[0] |
-		.version == "3.1.20260814-r2" and .arch == "noarch" and
+		.version == "3.1.20260814-r3" and .arch == "noarch" and
 		.depends == ["amneziawg3-tools", "libc", "ucode"])
 ' "${SOURCE_DIR}/package-identity.json" >/dev/null ||
 	fail "package identity or conflict metadata is not release-eligible"
 
 jq -e '
 	. == [
-		{"name":"amneziawg3-go","version":"3.1.20261116-r3",
+		{"name":"amneziawg3-go","version":"3.1.20261116-r4",
 		 "arch":"aarch64_cortex-a53",
 		 "negative_dependencies":["!amneziawg-go"]},
 		{"name":"amneziawg3-tools","version":"3.1.20260812-r3",

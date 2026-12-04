@@ -166,10 +166,10 @@ case "$command_name" in
 		[ "$exact" -eq 0 ] || exit 0
 
 		db_put amneziawg3 '3.1.20260814-r2'
-		db_put amneziawg3-go '3.1.20261116-r3'
+		db_put amneziawg3-go '3.1.20261116-r4'
 		db_put amneziawg3-tools '3.1.20260812-r3'
-		db_put luci-i18n-amneziawg3-ru '3.1.20260814-r2'
-		db_put luci-proto-amneziawg3 '3.1.20260814-r2'
+		db_put luci-i18n-amneziawg3-ru '3.1.20260814-r3'
+		db_put luci-proto-amneziawg3 '3.1.20260814-r3'
 		db_put new-dependency '1-r1'
 		if [ "${APK_FAIL_POSTINSTALL:-0}" -eq 1 ]; then
 			# Simulate the solver changing a package that predated this run.
@@ -317,14 +317,33 @@ if grep -Eq '^del .*shared-dependency' "${fixture}/apk.log"; then
 fi
 [[ -z "$(find "${fixture}/tmp" -name 'awg-openwrt3.pem.*' -print -quit)" ]]
 
-# An exact board_name mismatch stops before any package-manager operation.
-fixture="$(new_fixture wrong-board cudy,tr3000-v1-ubootmod)"
+# Different boards and MediaTek subtargets with the same APK architecture are
+# accepted without requiring a model-specific allowlist.
+fixture="$(new_fixture other-board example,other-router 25.12.6)"
+sed -i.bak "s|mediatek/filogic|mediatek/mt7622|" "${fixture}/root/etc/openwrt_release"
+if ! run_installer "$fixture" 0 "${fixture}/output"; then
+	cat "${fixture}/output" >&2
+	exit 1
+fi
+grep -Fq 'Detected board_name: example,other-router' "${fixture}/output"
+
+fixture="$(new_fixture wrong-target example,other-router 25.12.6)"
+sed -i.bak "s|mediatek/filogic|qualcommax/ipq60xx|" "${fixture}/root/etc/openwrt_release"
 if run_installer "$fixture" 0 "${fixture}/output"; then
-	echo 'Unknown board fixture unexpectedly succeeded.' >&2
+	echo 'Non-MediaTek target unexpectedly succeeded.' >&2
 	exit 1
 fi
 [[ ! -s "${fixture}/apk.log" ]]
-grep -Fq "expected exactly cudy,tr3000-v1" "${fixture}/output"
+grep -Fq 'only MediaTek targets are supported' "${fixture}/output"
+
+fixture="$(new_fixture wrong-release-arch example,other-router 25.12.6)"
+sed -i.bak "s|aarch64_cortex-a53|mipsel_24kc|" "${fixture}/root/etc/openwrt_release"
+if run_installer "$fixture" 0 "${fixture}/output"; then
+	echo 'Non-aarch64 release architecture unexpectedly succeeded.' >&2
+	exit 1
+fi
+[[ ! -s "${fixture}/apk.log" ]]
+grep -Fq 'only aarch64_cortex-a53 is supported' "${fixture}/output"
 
 # Other patch releases in the explicitly supported OpenWrt 25.12.x series are
 # accepted, while a different release series stops before APK is consulted.

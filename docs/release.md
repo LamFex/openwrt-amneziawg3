@@ -126,11 +126,11 @@ version-release с другим содержимым.
 Для текущего RC package inventory остаётся:
 
 - `amneziawg3` `3.1.20260814-r2`;
-- `amneziawg3-go` `3.1.20261116-r3`;
+- `amneziawg3-go` `3.1.20261116-r4`;
 - `amneziawg3-tools` `3.1.20260812-r3`;
 - `amneziawg3-tools-aliases` `3.1.20260812-r3`;
-- `luci-i18n-amneziawg3-ru` `3.1.20260814-r2`;
-- `luci-proto-amneziawg3` `3.1.20260814-r2`.
+- `luci-i18n-amneziawg3-ru` `3.1.20260814-r3`;
+- `luci-proto-amneziawg3` `3.1.20260814-r3`.
 
 Изменения только в tests/workflow/docs/RC tooling не меняют installed package
 payload или metadata и не требуют `-r4`. Любое изменение package payload,

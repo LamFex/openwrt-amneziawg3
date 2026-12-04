@@ -2,9 +2,10 @@
 
 ## Цели
 
-Первый релиз решает одну задачу: безопасно встроить userspace AmneziaWG 3.1 в
-штатный lifecycle OpenWrt 25.12.x на Cudy TR3000 v1. Сборочный и tested
-целевой baseline для release candidate — OpenWrt 25.12.6, ожидает проверки.
+Проект интегрирует userspace AmneziaWG 3.1 в штатный lifecycle OpenWrt 25.12.x
+на устройствах MediaTek с архитектурой `aarch64_cortex-a53`. Сборочный baseline
+— SDK OpenWrt 25.12.6 для `mediatek/filogic`. Проверка других subtarget и
+реальных устройств ещё не завершена.
 
 Основные инварианты:
 

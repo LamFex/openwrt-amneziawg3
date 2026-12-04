@@ -306,8 +306,10 @@ case "${DISTRIB_RELEASE:-}" in
 		;;
 	*) fail "only OpenWrt 25.12.x is accepted by this release candidate" ;;
 esac
-[ "${DISTRIB_TARGET:-}" = "mediatek/filogic" ] ||
-	fail "only the mediatek/filogic target is supported"
+case "${DISTRIB_TARGET:-}" in
+	mediatek/?*) ;;
+	*) fail "only MediaTek targets are supported" ;;
+esac
 [ "${DISTRIB_ARCH:-}" = "aarch64_cortex-a53" ] ||
 	fail "only aarch64_cortex-a53 is supported"
 
@@ -319,9 +321,7 @@ esac
 
 BOARD_NAME="$(cat "$BOARD_NAME_FILE" 2>/dev/null || true)"
 MODEL="$(cat "$MODEL_FILE" 2>/dev/null || true)"
-[ "$BOARD_NAME" = "cudy,tr3000-v1" ] ||
-	fail "unsupported board_name '${BOARD_NAME:-unknown}' (model: ${MODEL:-unknown}); expected exactly cudy,tr3000-v1"
-echo "Accepted board_name: ${BOARD_NAME} (model: ${MODEL:-unknown})"
+echo "Detected board_name: ${BOARD_NAME:-unknown} (model: ${MODEL:-unknown})"
 
 command -v apk >/dev/null 2>&1 || fail "OpenWrt APK package manager was not found"
 APK_VERSION="$(apk --version 2>/dev/null | sed -n '1p')"
